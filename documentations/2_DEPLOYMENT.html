@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Management - Deployment Guide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        
+        h2 {
+            color: #34495e;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #ecf0f1;
+            font-size: 2em;
+        }
+        
+        h3 {
+            color: #34495e;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        
+        h4 {
+            color: #34495e;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+        
+        p {
+            margin-bottom: 15px;
+        }
+        
+        ul, ol {
+            margin-left: 30px;
+            margin-bottom: 20px;
+        }
+        
+        li {
+            margin-bottom: 8px;
+        }
+        
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            color: #e74c3c;
+        }
+        
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+        
+        pre code {
+            background: transparent;
+            color: inherit;
+            padding: 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        th {
+            background: #3498db;
+            color: white;
+            font-weight: bold;
+        }
+        
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+        
+        a {
+            color: #3498db;
+            text-decoration: none;
+        }
+        
+        a:hover {
+            text-decoration: underline;
+        }
+        
+        hr {
+            border: none;
+            border-top: 2px solid #ecf0f1;
+            margin: 30px 0;
+        }
+        
+        blockquote {
+            border-left: 4px solid #3498db;
+            padding-left: 20px;
+            margin: 20px 0;
+            color: #666;
+            font-style: italic;
+        }
+        
+        .toc {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+        }
+        
+        .toc h2 {
+            margin-top: 0;
+            border-top: none;
+            padding-top: 0;
+        }
+        
+        .toc ul {
+            list-style: none;
+            margin-left: 0;
+        }
+        
+        .toc li {
+            margin-bottom: 5px;
+        }
+        
+        .toc a {
+            color: #2c3e50;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+        
+        .badge-success {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .badge-warning {
+            background: #f39c12;
+            color: white;
+        }
+        
+        .badge-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .container {
+                box-shadow: none;
+                padding: 20px;
+            }
+            
+            .toc {
+                page-break-after: always;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            h2 {
+                font-size: 1.5em;
+            }
+            
+            table {
+                font-size: 0.9em;
+            }
+            
+            pre {
+                font-size: 0.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>File Management - Deployment Guide</h1>
+        
+        <p>Complete guide for deploying the File Management system across <strong>Local</strong> and <strong>Production</strong> environments.</p>
+        
+        <div class="toc">
+            <h2>📋 Table of Contents</h2>
+            <ul>
+                <li><a href="#quick-start">Quick Start</a></li>
+                <li><a href="#prerequisites">Prerequisites</a></li>
+                <li><a href="#architecture-overview">Architecture Overview</a></li>
+                <li><a href="#local-development">Local Development</a></li>
+                <li><a href="#production-deployment">Production Deployment</a></li>
+                <li><a href="#environment-configuration">Environment Configuration</a></li>
+                <li><a href="#sslhttps-setup">SSL/HTTPS Setup</a></li>
+                <li><a href="#monitoring-maintenance">Monitoring & Maintenance</a></li>
+                <li><a href="#troubleshooting">Troubleshooting</a></li>
+            </ul>
+        </div>
+        
+        <hr>
+        
+        <h2 id="quick-start">🚀 Quick Start</h2>
+        
+        <h3>Prerequisites</h3>
+        <ul>
+            <li><strong>Docker</strong> >= 20.10</li>
+            <li><strong>Docker Compose</strong> >= 2.0</li>
+            <li><strong>Make</strong> (optional, for convenience commands)</li>
+        </ul>
+        
+        <h3>One-Command Deployment</h3>
+        <pre><code># Local Development
+make local
+
+# Production
+make production</code></pre>
+        
+        <hr>
+        
+        <h2 id="architecture-overview">🏗 Architecture Overview</h2>
+        
+        <pre><code>┌─────────────────────────────────────────────────────────────────┐
+│                        Docker Environment                        │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│  ┌──────────────┐     ┌──────────────────────────────────────┐  │
+│  │    Nginx     │────▶│           PHP-FPM Container          │  │
+│  │   (Reverse   │     │                                      │  │
+│  │    Proxy)    │     │  ┌─────────────────────────────────┐ │  │
+│  └──────────────┘     │  │         Supervisor              │ │  │
+│                       │  │                                 │ │  │
+│                       │  │  • PHP-FPM (port 9000)          │ │  │
+│                       │  │  • Queue Worker (2 processes)   │ │  │
+│  ┌──────────────┐     │  │  • Laravel Reverb (port 8080)   │ │  │
+│  │  PostgreSQL  │◀────┼──│  • Scheduler (cron)             │ │  │
+│  │   Database   │     │  │                                 │ │  │
+│  └──────────────┘     │  └─────────────────────────────────┘ │  │
+│                       └──────────────────────────────────────┘  │
+│                                                                  │
+└─────────────────────────────────────────────────────────────────┘</code></pre>
+        
+        <h3>Services Included</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Service</th>
+                    <th>Description</th>
+                    <th>Ports</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Nginx</strong></td>
+                    <td>Reverse proxy & static files</td>
+                    <td>80, 443, 8080 (WebSocket)</td>
+                </tr>
+                <tr>
+                    <td><strong>PHP-FPM</strong></td>
+                    <td>Application runtime</td>
+                    <td>9000 (internal)</td>
+                </tr>
+                <tr>
+                    <td><strong>Queue Worker</strong></td>
+                    <td>Background job processing</td>
+                    <td>-</td>
+                </tr>
+                <tr>
+                    <td><strong>Reverb</strong></td>
+                    <td>WebSocket server</td>
+                    <td>8080 (internal), 8443 (external WSS)</td>
+                </tr>
+                <tr>
+                    <td><strong>Scheduler</strong></td>
+                    <td>Cron jobs</td>
+                    <td>-</td>
+                </tr>
+                <tr>
+                    <td><strong>PostgreSQL</strong></td>
+                    <td>Database</td>
+                    <td>5432 (internal), 5434 (external local)</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <hr>
+        
+        <h2 id="local-development">💻 Local Development</h2>
+        
+        <h3>Step 1: Clone and Setup</h3>
+        <pre><code># Clone the repository
+git clone &lt;repository-url&gt;
+cd file-management-system</code></pre>
+        
+        <h3>Step 2: Start Development Environment</h3>
+        <pre><code># Using Make (recommended)
+make local
+
+# Or using Docker Compose directly
+docker compose -f docker-compose.local.yml up -d</code></pre>
+        
+        <p><strong>That's it!</strong> The system automatically:</p>
+        <ul>
+            <li>✅ Installs Composer dependencies</li>
+            <li>✅ Installs NPM dependencies</li>
+            <li>✅ Runs database migrations</li>
+            <li>✅ Generates APP_KEY if missing</li>
+            <li>✅ Starts queue worker</li>
+            <li>✅ Starts Laravel Reverb (WebSocket)</li>
+            <li>✅ Starts Vite dev server (HMR)</li>
+        </ul>
+        
+        <h3>Step 3: Access the Application</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Service</th>
+                    <th>URL</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Application</td>
+                    <td>http://localhost:8088</td>
+                </tr>
+                <tr>
+                    <td>Vite HMR</td>
+                    <td>http://localhost:5173</td>
+                </tr>
+                <tr>
+                    <td>WebSocket</td>
+                    <td>ws://localhost:8080</td>
+                </tr>
+                <tr>
+                    <td>Database</td>
+                    <td>localhost:5434</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <h3>Step 4: Initial Setup</h3>
+        <pre><code># Seed database with initial data
+make local-seed
+
+# Or fresh database with all seeds
+make local-fresh</code></pre>
+        
+        <h3>Useful Commands</h3>
+        <pre><code># View logs
+make local-logs
+
+# Open shell in PHP container
+make local-shell
+
+# Run artisan commands
+make local-artisan cmd="migrate:status"
+
+# Fresh database with seeds
+make local-fresh
+
+# Stop environment
+make local-stop</code></pre>
+        
+        <h3>Configuration</h3>
+        <p>The local environment uses sensible defaults. To customize:</p>
+        <pre><code># Copy template if you haven't already
+cp docker/env/.env.local .env
+
+# Edit .env as needed
+nano .env</code></pre>
+        
+        <p><strong>Key Local Environment Variables:</strong></p>
+        <pre><code>APP_NAME="File Management (Local)"
+APP_ENV=local
+APP_DEBUG=true
+APP_URL=http://localhost:8088
+
+DB_DATABASE=vdi_local
+DB_USERNAME=vdi_user
+DB_PASSWORD=vdi_password
+
+REVERB_HOST=localhost
+REVERB_PORT=8080
+REVERB_SCHEME=http</code></pre>
+        
+        <hr>
+        
+        <h2 id="production-deployment">🚀 Production Deployment</h2>
+        
+        <h3>Step 1: Prepare Server</h3>
+        <pre><code># Install Docker on your server
+curl -fsSL https://get.docker.com | sh
+sudo usermod -aG docker $USER
+
+# Install Docker Compose
+sudo apt install docker-compose-plugin</code></pre>
+        
+        <h3>Step 2: Clone Repository</h3>
+        <pre><code>git clone &lt;repository-url&gt;
+cd file-management-system</code></pre>
+        
+        <h3>Step 3: Configure Environment</h3>
+        <pre><code># Copy production template
+cp docker/env/.env.production .env
+
+# Generate secure keys
+make generate-key
+make generate-reverb-keys
+
+# Edit .env with production values
+nano .env</code></pre>
+        
+        <h3>Step 4: Update .env for Production</h3>
+        <pre><code>APP_NAME="File Management"
+APP_ENV=production
+APP_DEBUG=false
+APP_KEY=base64:YOUR_PRODUCTION_KEY
+APP_URL=https://your-domain.com
+
+# Strong database password
+DB_DATABASE=vdi_production
+DB_USERNAME=vdi_user
+DB_PASSWORD=VERY_STRONG_PASSWORD_HERE
+
+# Note: Change these values if you want to use external PostgreSQL database
+# DB_HOST=your-external-postgres-host.com
+# DB_PORT=5432
+
+# Reverb WebSocket
+REVERB_APP_KEY=production_reverb_key_32_chars
+REVERB_APP_SECRET=production_reverb_secret_32_chars
+REVERB_HOST=your-domain.com
+REVERB_SCHEME=https
+
+# S3 for file storage
+FILESYSTEM_DISK=s3
+AWS_ACCESS_KEY_ID=your_access_key
+AWS_SECRET_ACCESS_KEY=your_secret_key
+AWS_DEFAULT_REGION=ap-southeast-1
+AWS_BUCKET=your-bucket-name</code></pre>
+        
+        <h3>Step 5: Deploy</h3>
+        <pre><code># Build and start
+make production
+
+# Or with Docker Compose
+docker compose -f docker-compose.production.yml up -d --build</code></pre>
+        
+        <h3>Step 6: Initial Setup (ignore if your running production for the first time)</h3>
+        <pre><code># Run migrations
+make production-migrate
+
+# Seed initial data (if needed)
+make production-seed-user
+make production-seed-oauth2
+make production-seed-token_api</code></pre>
+        
+        <h3>Step 7: Verify Production</h3>
+        <pre><code># Check all services are running
+docker compose -f docker-compose.production.yml ps
+
+# Check logs for errors
+make production-logs
+
+        # Test endpoints
+curl -I https://your-domain.com
+curl -I https://your-domain.com/api/healthz</code></pre>
+        
+        <hr>
+        
+        <h2 id="environment-configuration">⚙️ Environment Configuration</h2>
+        
+        <h3>Required Environment Variables</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Variable</th>
+                    <th>Local</th>
+                    <th>Production</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>APP_ENV</code></td>
+                    <td>local</td>
+                    <td>production</td>
+                    <td>Environment name</td>
+                </tr>
+                <tr>
+                    <td><code>APP_DEBUG</code></td>
+                    <td>true</td>
+                    <td><strong>false</strong></td>
+                    <td>Debug mode</td>
+                </tr>
+                <tr>
+                    <td><code>APP_KEY</code></td>
+                    <td>auto</td>
+                    <td>required</td>
+                    <td>Encryption key</td>
+                </tr>
+                <tr>
+                    <td><code>APP_URL</code></td>
+                    <td>auto</td>
+                    <td>required</td>
+                    <td>Application URL</td>
+                </tr>
+                <tr>
+                    <td><code>DB_PASSWORD</code></td>
+                    <td>default</td>
+                    <td>required</td>
+                    <td>Database password</td>
+                </tr>
+                <tr>
+                    <td><code>REVERB_APP_KEY</code></td>
+                    <td>default</td>
+                    <td>required</td>
+                    <td>WebSocket key</td>
+                </tr>
+                <tr>
+                    <td><code>REVERB_APP_SECRET</code></td>
+                    <td>default</td>
+                    <td>required</td>
+                    <td>WebSocket secret</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <h3>Environment-Specific Settings</h3>
+        
+        <h4>Local</h4>
+        <ul>
+            <li>Debug enabled</li>
+            <li>Vite HMR active</li>
+            <li>Source code mounted for hot-reload</li>
+            <li>Default credentials (safe for development)</li>
+        </ul>
+        
+        <h4>Production</h4>
+        <ul>
+            <li>Debug disabled</li>
+            <li>Optimized PHP (OPcache enabled)</li>
+            <li>Multiple queue workers</li>
+            <li>S3 file storage recommended</li>
+            <li>Strict security headers</li>
+        </ul>
+        
+        <hr>
+        
+        <h3>Backups</h3>
+        <pre><code># Backup database
+docker compose -f docker-compose.production.yml exec postgres \
+  pg_dump -U vdi_user vdi_production > backup_$(date +%Y%m%d).sql
+
+# Restore database
+docker compose -f docker-compose.production.yml exec -T postgres \
+  psql -U vdi_user vdi_production < backup_20241213.sql</code></pre>
+        
+        <h3>Fresh Install with Seeds</h3>
+        <pre><code># Local only - includes test data
+make local-fresh
+
+# Or manually
+docker compose -f docker-compose.local.yml exec php \
+  php artisan migrate:fresh --seed</code></pre>
+        
+        <hr>
+        
+        <h2 id="sslhttps-setup">🔒 SSL/HTTPS Setup</h2>
+        
+        <p>To enable HTTPS in production, you need to place your SSL certificate files in the <code>docker/ssl</code> folder.</p>
+        
+        <h3>Step 1: Place SSL Certificates</h3>
+        <p>Copy your SSL certificate and private key files to the <code>docker/ssl</code> directory:</p>
+        <pre><code># Ensure the ssl directory exists
+mkdir -p docker/ssl
+
+# Copy your SSL certificate and key
+cp your-certificate.crt docker/ssl/vdi-files.product.crt
+cp your-private-key.key docker/ssl/vdi-files.product.key
+
+# Set appropriate permissions
+chmod 644 docker/ssl/vdi-files.product.crt
+chmod 600 docker/ssl/vdi-files.product.key</code></pre>
+        
+        <h3>Step 2: Verify File Names</h3>
+        <p>The SSL files must be named exactly as follows:</p>
+        <ul>
+            <li><code>docker/ssl/vdi-files.product.crt</code> - SSL certificate file</li>
+            <li><code>docker/ssl/vdi-files.product.key</code> - SSL private key file</li>
+        </ul>
+        
+        <h3>Step 3: Deploy with SSL</h3>
+        <p>When you run <code>make production</code>, the nginx container will automatically:</p>
+        <ul>
+            <li>Copy the SSL certificates from <code>docker/ssl</code> to the nginx container</li>
+            <li>Configure nginx to use SSL/HTTPS on port 443</li>
+            <li>Redirect HTTP (port 80) traffic to HTTPS</li>
+        </ul>
+        
+        <p><strong>Note:</strong> The SSL certificates are mounted as Docker secrets for security. Make sure the files exist before starting the production environment.</p>
+        
+        <hr>
+        
+        <h2 id="monitoring-maintenance">📊 Monitoring & Maintenance</h2>
+        
+        <h3>Check Service Status</h3>
+        <pre><code># All containers
+docker compose -f docker-compose.production.yml ps
+
+# Supervisor processes
+docker compose -f docker-compose.production.yml exec php \
+  supervisorctl status</code></pre>
+        
+        <h3>Health Checks</h3>
+        <pre><code># Application health
+curl https://your-domain.com/api/healthz
+
+# Database connection
+docker compose -f docker-compose.production.yml exec php \
+  php artisan db:monitor</code></pre>
+        
+        <h3>Logs Location</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Log</th>
+                    <th>Location</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Laravel</td>
+                    <td><code>storage/logs/laravel.log</code></td>
+                </tr>
+                <tr>
+                    <td>Queue</td>
+                    <td><code>storage/logs/queue.log</code></td>
+                </tr>
+                <tr>
+                    <td>Reverb</td>
+                    <td><code>storage/logs/reverb.log</code></td>
+                </tr>
+                <tr>
+                    <td>PHP Errors</td>
+                    <td><code>storage/logs/php-errors.log</code></td>
+                </tr>
+                <tr>
+                    <td>Nginx</td>
+                    <td>Docker logs</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <h3>Updates & Maintenance</h3>
+        <pre><code># Pull latest code
+git pull origin main
+
+# Rebuild and restart with zero downtime
+docker compose -f docker-compose.production.yml up -d --build
+
+# Run migrations
+make production-migrate
+
+# Clear caches
+docker compose -f docker-compose.production.yml exec php \
+  php artisan optimize:clear</code></pre>
+        
+        <h3>Maintenance Mode</h3>
+        <pre><code># Enable maintenance mode
+docker compose -f docker-compose.production.yml exec php \
+  php artisan down --secret="your-bypass-token"
+
+# Disable maintenance mode
+docker compose -f docker-compose.production.yml exec php \
+  php artisan up</code></pre>
+        
+        <hr>
+        
+        <h2 id="troubleshooting">🔧 Troubleshooting</h2>
+        
+        <h3>Common Issues</h3>
+        
+        <h4>Container won't start</h4>
+        <pre><code># Check logs
+docker compose -f docker-compose.local.yml logs php
+
+# Rebuild containers
+docker compose -f docker-compose.local.yml up -d --build --force-recreate</code></pre>
+        
+        <h4>Database connection refused</h4>
+        <pre><code># Check if postgres is ready
+docker compose -f docker-compose.local.yml exec postgres pg_isready
+
+# Wait for postgres and restart php
+docker compose -f docker-compose.local.yml restart php</code></pre>
+        
+        <h4>Permission errors</h4>
+        <pre><code># Fix permissions on host
+sudo chown -R 1000:1000 storage bootstrap/cache
+
+# Or inside container
+docker compose -f docker-compose.local.yml exec php \
+  chown -R www-data:www-data storage bootstrap/cache</code></pre>
+        
+        <h4>Queue jobs not processing</h4>
+        <pre><code># Check queue status
+docker compose -f docker-compose.local.yml exec php \
+  php artisan queue:monitor
+
+# Restart queue worker
+docker compose -f docker-compose.local.yml exec php \
+  supervisorctl restart laravel-queue:*</code></pre>
+        
+        <h4>WebSocket not connecting</h4>
+        <ol>
+            <li>Check Reverb is running:
+                <pre><code>docker compose -f docker-compose.local.yml exec php \
+  supervisorctl status laravel-reverb</code></pre>
+            </li>
+            <li>Verify REVERB_* environment variables match frontend VITE_REVERB_* variables</li>
+            <li>Check browser console for connection errors</li>
+        </ol>
+        
+        <h4>Port conflicts</h4>
+        <p>Change ports in <code>.env</code>:</p>
+        <pre><code>APP_PORT=8089
+VITE_PORT=5174
+REVERB_PORT=8081
+DB_EXTERNAL_PORT=5435</code></pre>
+        
+        <h3>Reset Everything</h3>
+        <pre><code># Complete cleanup (removes all data!)
+make clean
+
+# Rebuild from scratch
+make local</code></pre>
+        
+        <hr>
+        
+        <h2>📁 File Structure</h2>
+        <pre><code>docker/
+├── Dockerfile.local          # Local development image
+├── Dockerfile.production     # Optimized production image
+├── Dockerfile.reverb         # Reverb WebSocket server image
+├── cron/
+│   └── laravel-cron          # Cron job configuration
+├── env/
+│   ├── .env.local            # Local .env template
+│   └── .env.production       # Production .env template
+├── nginx/
+│   ├── nginx-local.conf      # Nginx config for local
+│   ├── nginx-production.conf # Nginx config for production
+│   └── nginx-production-ssl.conf # Nginx config with SSL
+├── php/
+│   ├── php-local.ini         # PHP config for local
+│   └── php-production.ini    # PHP config for production
+├── scripts/
+│   ├── entrypoint.sh         # Production entrypoint
+│   ├── entrypoint-local.sh  # Local entrypoint
+│   ├── nginx-entrypoint.sh  # Nginx SSL entrypoint
+│   └── reverb-entrypoint.sh # Reverb entrypoint
+├── ssl/
+│   ├── vdi-files.product.crt # SSL certificate (place your cert here)
+│   └── vdi-files.product.key # SSL private key (place your key here)
+└── supervisor/
+    ├── supervisord.conf      # Production supervisor
+    └── supervisord-local.conf # Local supervisor
+
+docker-compose.local.yml      # Local compose file
+docker-compose.production.yml # Production compose file
+Makefile                      # Convenience commands</code></pre>
+        
+        <hr>
+        
+        <h2>📚 Additional Resources</h2>
+        <ul>
+            <li><a href="https://laravel.com/docs">Laravel Documentation</a></li>
+            <li><a href="https://docs.docker.com/">Docker Documentation</a></li>
+            <li><a href="https://www.postgresql.org/docs/">PostgreSQL Documentation</a></li>
+            <li><a href="https://reverb.laravel.com/docs">Laravel Reverb Documentation</a></li>
+        </ul>
+        
+    </div>
+</body>
+</html>
+

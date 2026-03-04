@@ -1,0 +1,119 @@
+# Production Dockerfile - Multi-stage build for optimized image
+FROM php:8.3-fpm AS php-base
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    git \
+    curl \
+    libpng-dev \
+    libonig-dev \
+    libxml2-dev \
+    libpq-dev \
+    zip \
+    unzip \
+    supervisor \
+    cron \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# Install PHP extensions
+RUN docker-php-ext-install pdo pdo_pgsql pgsql mbstring exif pcntl bcmath gd opcache
+
+# Install Redis extension
+RUN pecl install redis && docker-php-ext-enable redis
+
+# Install Composer
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+# ========================================
+# Builder stage - has both PHP and Node.js for building
+# ========================================
+FROM php-base AS builder
+
+# Install Node.js 22.x and npm
+RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
+    && apt-get install -y nodejs \
+    && npm install -g npm@latest
+
+# Set Node.js memory limit
+ENV NODE_OPTIONS="--max-old-space-size=4096"
+
+WORKDIR /var/www/html
+
+# Copy entire project (needed for wayfinder plugin to work with Laravel)
+COPY . .
+
+# Install PHP dependencies first (wayfinder plugin needs this)
+RUN composer install --no-dev --optimize-autoloader --no-scripts --no-interaction && \
+    composer dump-autoload --optimize
+
+# Install Node dependencies
+RUN npm ci --include=optional
+
+# Ensure .env exists with minimal config for wayfinder:generate
+# If .env doesn't exist, create one with minimal config
+# Otherwise use the .env from host (copied via COPY . .)
+RUN if [ ! -f .env ]; then \
+        echo "APP_NAME=VDI" > .env && \
+        echo "APP_ENV=production" >> .env && \
+        echo "APP_DEBUG=false" >> .env && \
+        echo "APP_URL=http://localhost" >> .env && \
+        php -r "echo 'APP_KEY=base64:' . base64_encode(random_bytes(32)) . PHP_EOL;" >> .env; \
+    fi
+
+# Generate wayfinder types before building (requires PHP + Laravel bootstrap)
+# This pre-generates types so vite-plugin-wayfinder doesn't need to run it during build
+RUN php artisan wayfinder:generate --with-form 2>&1 || echo "Note: wayfinder:generate completed (may show warnings)"
+
+# Build frontend assets (wayfinder plugin will use pre-generated types)
+RUN npm run build
+
+# Clean up node_modules and Node.js to reduce image size (not needed in production)
+RUN rm -rf node_modules && \
+    apt-get purge -y nodejs npm && \
+    apt-get autoremove -y && \
+    rm -rf /var/lib/apt/lists/*
+
+# ========================================
+# Final production image
+# ========================================
+FROM php-base AS production
+
+WORKDIR /var/www/html
+
+# Copy entire project from builder (includes .env if it was copied during build)
+COPY --from=builder --chown=www-data:www-data /var/www/html ./
+
+# Note: .env file should be copied from host during build
+# If .env doesn't exist in the image, it will be created by entrypoint.sh
+# Or you can mount .env file via docker-compose volumes
+
+# Copy configuration files
+COPY docker/php/php-production.ini /usr/local/etc/php/conf.d/custom.ini
+COPY docker/supervisor/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
+COPY docker/cron/laravel-cron /etc/cron.d/laravel-cron
+
+# Set permissions for cron
+RUN chmod 0644 /etc/cron.d/laravel-cron && crontab /etc/cron.d/laravel-cron
+
+# Create required directories with proper permissions
+RUN mkdir -p storage/framework/{cache,sessions,views} \
+    && mkdir -p storage/logs \
+    && mkdir -p bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache \
+    && chmod -R 775 storage bootstrap/cache
+
+# Backup public directory for volume sync
+RUN cp -r public /tmp/public-backup
+
+# Generate optimized autoload files
+RUN composer dump-autoload --optimize
+
+# Create entrypoint script
+COPY docker/scripts/entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh
+
+EXPOSE 9000
+
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+CMD ["/usr/bin/supervisord", "-c", "/etc/supervisor/conf.d/supervisord.conf"]
+

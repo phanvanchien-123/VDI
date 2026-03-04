@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Documentation - VDI File Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        
+        h2 {
+            color: #34495e;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #ecf0f1;
+            font-size: 2em;
+        }
+        
+        h3 {
+            color: #34495e;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        
+        h4 {
+            color: #34495e;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+        
+        p {
+            margin-bottom: 15px;
+        }
+        
+        ul, ol {
+            margin-left: 30px;
+            margin-bottom: 20px;
+        }
+        
+        li {
+            margin-bottom: 8px;
+        }
+        
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            color: #e74c3c;
+        }
+        
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+        
+        pre code {
+            background: transparent;
+            color: inherit;
+            padding: 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        th {
+            background: #3498db;
+            color: white;
+            font-weight: bold;
+        }
+        
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+        
+        a {
+            color: #3498db;
+            text-decoration: none;
+        }
+        
+        a:hover {
+            text-decoration: underline;
+        }
+        
+        hr {
+            border: none;
+            border-top: 2px solid #ecf0f1;
+            margin: 30px 0;
+        }
+        
+        .toc {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+        }
+        
+        .toc h2 {
+            margin-top: 0;
+            border-top: none;
+            padding-top: 0;
+        }
+        
+        .toc ul {
+            list-style: none;
+            margin-left: 0;
+        }
+        
+        .toc li {
+            margin-bottom: 5px;
+        }
+        
+        .toc a {
+            color: #2c3e50;
+        }
+        
+        .endpoint {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            border-left: 4px solid #3498db;
+        }
+        
+        .endpoint-method {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-weight: bold;
+            font-size: 0.9em;
+            margin-right: 10px;
+        }
+        
+        .method-get {
+            background: #28a745;
+            color: white;
+        }
+        
+        .method-post {
+            background: #007bff;
+            color: white;
+        }
+        
+        .method-put {
+            background: #ffc107;
+            color: #000;
+        }
+        
+        .method-delete {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+        
+        .badge-success {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .badge-warning {
+            background: #f39c12;
+            color: white;
+        }
+        
+        .badge-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .badge-info {
+            background: #3498db;
+            color: white;
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .container {
+                box-shadow: none;
+                padding: 20px;
+            }
+            
+            .toc {
+                page-break-after: always;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            h2 {
+                font-size: 1.5em;
+            }
+            
+            table {
+                font-size: 0.9em;
+            }
+            
+            pre {
+                font-size: 0.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>API Documentation</h1>
+        
+        <p>Complete guide for using the VDI File Management System API.</p>
+        
+        <div class="toc">
+            <h2>📋 Table of Contents</h2>
+            <ul>
+                <li><a href="#overview">Overview</a></li>
+                <li><a href="#authentication">Authentication</a></li>
+                <li><a href="#base-url">Base URL</a></li>
+                <li><a href="#endpoints">Endpoints</a></li>
+                <li><a href="#request-response">Request/Response Format</a></li>
+                <li><a href="#error-handling">Error Handling</a></li>
+                <li><a href="#rate-limiting">Rate Limiting</a></li>
+                <li><a href="#examples">Examples</a></li>
+            </ul>
+        </div>
+        
+        <hr>
+        
+        <h2 id="overview">Overview</h2>
+        
+        <p>The VDI File Management System provides a RESTful API for:</p>
+        <ul>
+            <li>Searching and retrieving files</li>
+            <li>Getting file details and signed URLs</li>
+            <li>Downloading files</li>
+            <li>Searching employees from Zoho People</li>
+        </ul>
+        
+        <p>All API endpoints require authentication using Bearer tokens.</p>
+        
+        <hr>
+        
+        <h2 id="authentication">Authentication</h2>
+        
+        <h3>API Client Authentication</h3>
+        <p>The API uses <strong>Bearer Token</strong> authentication. You need to:</p>
+        <ol>
+            <li><strong>Create an API Client</strong> in the system (via database seeder or admin interface)</li>
+            <li><strong>Get your API token</strong> (stored as <code>token_hash</code> in <code>api_clients</code> table)</li>
+            <li><strong>Include the token</strong> in the <code>Authorization</code> header of all requests</li>
+        </ol>
+        
+        <h3>Setting Up API Client</h3>
+        
+        <h4>Option 1: Using Seeder</h4>
+        <p>Add your API token to <code>.env</code>:</p>
+        <pre><code>TOKEN_API=your-secure-api-token-here</code></pre>
+        
+        <p>Then run the seeder:</p>
+        <pre><code># Local
+docker compose -f docker-compose.local.yml exec php php artisan db:seed --class=ApiClientSeeder
+
+# Production
+make production-seed-token_api</code></pre>
+        
+        <h4>Option 2: Manual Database Entry</h4>
+        <p>Insert directly into the <code>api_clients</code> table:</p>
+        <pre><code>INSERT INTO api_clients (name, token_hash, is_active, created_at, updated_at)
+VALUES ('My API Client', 'your-secure-api-token-here', true, NOW(), NOW());</code></pre>
+        
+        <h3>Using the Token</h3>
+        <p>Include the token in the <code>Authorization</code> header:</p>
+        <pre><code>Authorization: Bearer your-secure-api-token-here</code></pre>
+        
+        <p><strong>Example:</strong></p>
+        <pre><code>curl -H "Authorization: Bearer your-secure-api-token-here" \
+  https://your-domain.com/api/files</code></pre>
+        
+        <hr>
+        
+        <h2 id="base-url">Base URL</h2>
+        
+        <p>The base URL depends on your environment:</p>
+        <ul>
+            <li><strong>Local</strong>: <code>http://localhost:8088/api</code></li>
+            <li><strong>Production</strong>: <code>https://your-domain.com/api</code></li>
+        </ul>
+        
+        <hr>
+        
+        <h2 id="endpoints">Endpoints</h2>
+        
+        <h3>Health Check</h3>
+        <p>Check if the API is running and database is accessible.</p>
+        <div class="endpoint">
+            <span class="endpoint-method method-get">GET</span>
+            <code>/api/healthz</code>
+        </div>
+        <p><strong>Authentication</strong>: Not required</p>
+        
+        <p><strong>Response:</strong></p>
+        <pre><code>{
+  "status": "healthy",
+  "timestamp": "2024-12-13T10:30:00.000000Z",
+  "services": {
+    "database": "ok",
+    "cache": "ok"
+  },
+  "version": "1.0.0"
+}</code></pre>
+        
+        <p><strong>Status Codes:</strong></p>
+        <ul>
+            <li><code>200</code> - Healthy</li>
+            <li><code>503</code> - Unhealthy (database connection failed)</li>
+        </ul>
+        
+        <hr>
+        
+        <h3>Search Files</h3>
+        <p>Search and filter files with pagination.</p>
+        <div class="endpoint">
+            <span class="endpoint-method method-get">GET</span>
+            <code>/api/files</code>
+        </div>
+        <p><strong>Authentication</strong>: Required (Bearer token)</p>
+        
+        <p><strong>Query Parameters:</strong></p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Parameter</th>
+                    <th>Type</th>
+                    <th>Description</th>
+                    <th>Example</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>search</code></td>
+                    <td>string</td>
+                    <td>Search files by name (case-insensitive)</td>
+                    <td><code>report.pdf</code></td>
+                </tr>
+                <tr>
+                    <td><code>tag_filter</code></td>
+                    <td>string</td>
+                    <td>Filter by tags (comma-separated)</td>
+                    <td><code>important,urgent</code></td>
+                </tr>
+                <tr>
+                    <td><code>page</code></td>
+                    <td>integer</td>
+                    <td>Page number (default: 1)</td>
+                    <td><code>2</code></td>
+                </tr>
+                <tr>
+                    <td><code>per_page</code></td>
+                    <td>integer</td>
+                    <td>Items per page (default: 15)</td>
+                    <td><code>50</code></td>
+                </tr>
+                <tr>
+                    <td><code>metadata_filters</code></td>
+                    <td>JSON string</td>
+                    <td>Advanced metadata filtering</td>
+                    <td>See below</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <p><strong>Metadata Filters:</strong></p>
+        <p>You can filter files by metadata fields using JSON:</p>
+        <pre><code>[
+  {
+    "searchField": "zohoid",
+    "operator": "contains",
+    "value": "12345"
+  },
+  {
+    "searchField": "zohofilename",
+    "operator": "startsWith",
+    "value": "report"
+  }
+]</code></pre>
+        
+        <p><strong>Supported Operators:</strong></p>
+        <ul>
+            <li><code>is</code> - Exact match</li>
+            <li><code>contains</code> - Contains text (case-insensitive)</li>
+            <li><code>startsWith</code> - Starts with text</li>
+            <li><code>endsWith</code> - Ends with text</li>
+            <li><code>isEmpty</code> - Field is empty or null</li>
+            <li><code>notEmpty</code> - Field is not empty</li>
+        </ul>
+        
+        <p><strong>Example Request:</strong></p>
+        <pre><code>curl -H "Authorization: Bearer your-token" \
+  "https://your-domain.com/api/files?search=report&tag_filter=important&page=1&per_page=20"</code></pre>
+        
+        <p><strong>Response:</strong></p>
+        <pre><code>{
+  "current_page": 1,
+  "per_page": 20,
+  "total": 150,
+  "data": {
+    "files": [
+      {
+        "id": 1,
+        "folder_id": 5,
+        "name": "report.pdf",
+        "size": "2.5 MB",
+        "mime_type": "application/pdf",
+        "extension": "pdf",
+        "is_image": false,
+        "is_document": true,
+        "created_at": "2024-12-13T10:00:00.000000Z",
+        "storage_uri": "https://storage.example.com/files/report.pdf",
+        "path": "/Documents/Reports",
+        "path_segments": ["Documents", "Reports"],
+        "tags": [
+          {
+            "id": 1,
+            "name": "important"
+          }
+        ]
+      }
+    ]
+  }
+}</code></pre>
+        
+        <hr>
+        
+        <h3>Get File Details</h3>
+        <p>Get detailed information about a specific file.</p>
+        <div class="endpoint">
+            <span class="endpoint-method method-get">GET</span>
+            <code>/api/files/{id}</code>
+        </div>
+        <p><strong>Authentication</strong>: Required (Bearer token)</p>
+        
+        <p><strong>Path Parameters:</strong></p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Parameter</th>
+                    <th>Type</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>id</code></td>
+                    <td>integer</td>
+                    <td>File ID</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <p><strong>Example Request:</strong></p>
+        <pre><code>curl -H "Authorization: Bearer your-token" \
+  https://your-domain.com/api/files/123</code></pre>
+        
+        <p><strong>Response:</strong></p>
+        <pre><code>{
+  "success": true,
+  "data": {
+    "id": 123,
+    "name": "report.pdf",
+    "folder_id": 5,
+    "mime_type": "application/pdf",
+    "size": "2.5 MB",
+    "size_bytes": 2621440,
+    "is_active": true,
+    "is_image": false,
+    "is_document": true,
+    "created_at": "2024-12-13T10:00:00.000000Z",
+    "updated_at": "2024-12-13T10:00:00.000000Z",
+    "folder": {
+      "id": 5,
+      "name": "Reports",
+      "path": "/Documents/Reports"
+    },
+    "tags": [
+      {
+        "id": 1,
+        "name": "important",
+        "color": "#ff0000"
+      }
+    ]
+  }
+}</code></pre>
+        
+        <p><strong>Status Codes:</strong></p>
+        <ul>
+            <li><code>200</code> - Success</li>
+            <li><code>404</code> - File not found</li>
+        </ul>
+        
+        <hr>
+        
+        <h3>Get Signed URL</h3>
+        <p>Generate a temporary signed URL for file download.</p>
+        <div class="endpoint">
+            <span class="endpoint-method method-get">GET</span>
+            <code>/api/files/{id}/signed-url</code>
+        </div>
+        <p><strong>Authentication</strong>: Required (Bearer token)</p>
+        
+        <p><strong>Query Parameters:</strong></p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Parameter</th>
+                    <th>Type</th>
+                    <th>Description</th>
+                    <th>Default</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>expiration</code></td>
+                    <td>integer</td>
+                    <td>Expiration time in minutes (5-1440)</td>
+                    <td><code>60</code></td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <p><strong>Example Request:</strong></p>
+        <pre><code>curl -H "Authorization: Bearer your-token" \
+  "https://your-domain.com/api/files/123/signed-url?expiration=120"</code></pre>
+        
+        <p><strong>Response:</strong></p>
+        <pre><code>{
+  "success": true,
+  "url": "https://storage.example.com/files/report.pdf?signature=abc123&expires=1234567890",
+  "filename": "report.pdf",
+  "expires_at": "2024-12-13T12:00:00.000000Z"
+}</code></pre>
+        
+        <p><strong>Status Codes:</strong></p>
+        <ul>
+            <li><code>200</code> - Success</li>
+            <li><code>404</code> - File not found</li>
+            <li><code>500</code> - Failed to generate signed URL</li>
+        </ul>
+        
+        <p><strong>Note</strong>: Signed URLs are useful for:</p>
+        <ul>
+            <li>Direct browser downloads</li>
+            <li>Sharing temporary links</li>
+            <li>Avoiding CORS issues</li>
+        </ul>
+        
+        <hr>
+        
+        <h3>Download File</h3>
+        <p>Download file directly through the API (proxy download).</p>
+        <div class="endpoint">
+            <span class="endpoint-method method-get">GET</span>
+            <code>/api/files/{id}/download</code>
+        </div>
+        <p><strong>Authentication</strong>: Required (Bearer token)</p>
+        
+        <p><strong>Example Request:</strong></p>
+        <pre><code>curl -H "Authorization: Bearer your-token" \
+  https://your-domain.com/api/files/123/download \
+  --output report.pdf</code></pre>
+        
+        <p><strong>Response:</strong></p>
+        <ul>
+            <li>File content as binary stream</li>
+            <li><code>Content-Type</code> header set to file's MIME type</li>
+            <li><code>Content-Disposition</code> header with filename</li>
+        </ul>
+        
+        <p><strong>Status Codes:</strong></p>
+        <ul>
+            <li><code>200</code> - Success</li>
+            <li><code>404</code> - File not found or file path not found</li>
+            <li><code>500</code> - Download failed</li>
+        </ul>
+        
+        <hr>
+        
+        <h3>Search Employees</h3>
+        <p>Search employees from Zoho People integration.</p>
+        <div class="endpoint">
+            <span class="endpoint-method method-get">GET</span>
+            <code>/api/employees</code>
+        </div>
+        <p><strong>Authentication</strong>: Required (Bearer token)</p>
+        
+        <p><strong>Query Parameters:</strong></p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Parameter</th>
+                    <th>Type</th>
+                    <th>Description</th>
+                    <th>Example</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>s</code></td>
+                    <td>JSON string</td>
+                    <td>Search conditions</td>
+                    <td>See below</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <p><strong>Search Conditions Format:</strong></p>
+        <p>The <code>s</code> parameter accepts a JSON array of search conditions:</p>
+        <pre><code>[
+  {
+    "searchField": "EmployeeID",
+    "searchOperator": "Contains",
+    "searchText": "12345"
+  },
+  {
+    "searchField": "Date_of_Joining",
+    "searchOperator": "Between",
+    "searchText": "2024-01-01;2024-12-31"
+  }
+]</code></pre>
+        
+        <p><strong>Supported Operators:</strong></p>
+        <ul>
+            <li><code>Contains</code> - Case-insensitive contains</li>
+            <li><code>Is</code> - Exact match</li>
+            <li><code>Between</code> - Range (use <code>;</code> as separator)</li>
+        </ul>
+        
+        <p><strong>Example Request:</strong></p>
+        <pre><code>curl -H "Authorization: Bearer your-token" \
+  "https://your-domain.com/api/employees?s=[{\"searchField\":\"EmployeeID\",\"searchOperator\":\"Contains\",\"searchText\":\"123\"}]"</code></pre>
+        
+        <p><strong>Response:</strong></p>
+        <pre><code>{
+  "message": "Fetch successfully!",
+  "result": {
+    "current_page": 1,
+    "data": [
+      {
+        "id": 1,
+        "EmployeeID": "EMP001",
+        "First_Name": "John",
+        "Last_Name": "Doe",
+        "Email": "john.doe@example.com",
+        "Date_of_Joining": "2024-01-15"
+      }
+    ],
+    "per_page": 200,
+    "total": 1
+  },
+  "success": true
+}</code></pre>
+        
+        <p><strong>Status Codes:</strong></p>
+        <ul>
+            <li><code>200</code> - Success</li>
+            <li><code>400</code> - Invalid search field or operator</li>
+        </ul>
+        
+        <hr>
+        
+        <h2 id="request-response">Request/Response Format</h2>
+        
+        <h3>Request Headers</h3>
+        <p>All authenticated requests must include:</p>
+        <pre><code>Authorization: Bearer your-api-token-here
+Content-Type: application/json
+Accept: application/json</code></pre>
+        
+        <h3>Response Format</h3>
+        <p>All responses are JSON with the following structure:</p>
+        
+        <p><strong>Success Response:</strong></p>
+        <pre><code>{
+  "success": true,
+  "data": { ... },
+  "message": "Optional message"
+}</code></pre>
+        
+        <p><strong>Error Response:</strong></p>
+        <pre><code>{
+  "success": false,
+  "message": "Error message",
+  "errors": { ... }
+}</code></pre>
+        
+        <h3>Pagination</h3>
+        <p>Paginated responses include:</p>
+        <pre><code>{
+  "current_page": 1,
+  "per_page": 15,
+  "total": 100,
+  "data": [ ... ]
+}</code></pre>
+        
+        <hr>
+        
+        <h2 id="error-handling">Error Handling</h2>
+        
+        <h3>HTTP Status Codes</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>200</code></td>
+                    <td>Success</td>
+                </tr>
+                <tr>
+                    <td><code>400</code></td>
+                    <td>Bad Request (invalid parameters)</td>
+                </tr>
+                <tr>
+                    <td><code>401</code></td>
+                    <td>Unauthorized (missing or invalid token)</td>
+                </tr>
+                <tr>
+                    <td><code>404</code></td>
+                    <td>Not Found</td>
+                </tr>
+                <tr>
+                    <td><code>500</code></td>
+                    <td>Internal Server Error</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <h3>Common Errors</h3>
+        
+        <h4>401 Unauthorized</h4>
+        <pre><code>{
+  "message": "AUTHORIZATION_REQUIRED"
+}</code></pre>
+        <p><strong>Solution</strong>: Include <code>Authorization: Bearer &lt;token&gt;</code> header.</p>
+        
+        <h4>401 Invalid Token</h4>
+        <pre><code>{
+  "message": "INVALID_TOKEN"
+}</code></pre>
+        <p><strong>Solution</strong>: Verify your API token is correct and active.</p>
+        
+        <h4>404 Not Found</h4>
+        <pre><code>{
+  "success": false,
+  "message": "File not found"
+}</code></pre>
+        <p><strong>Solution</strong>: Verify the resource ID exists.</p>
+        
+        <hr>
+        
+        <h2 id="rate-limiting">Rate Limiting</h2>
+        
+        <p>Currently, there are no rate limits enforced. However, please:</p>
+        <ul>
+            <li>Use reasonable request frequencies</li>
+            <li>Implement client-side rate limiting</li>
+            <li>Cache responses when appropriate</li>
+            <li>Use pagination for large datasets</li>
+        </ul>
+        
+        <p>Future versions may implement rate limiting.</p>
+        
+        <hr>
+        
+        <h2 id="examples">Examples</h2>
+        
+        <h3>Complete Example: Search and Download File</h3>
+        <pre><code>#!/bin/bash
+
+# Configuration
+API_BASE="https://your-domain.com/api"
+API_TOKEN="your-secure-api-token-here"
+
+# 1. Search for files
+echo "Searching for files..."
+FILES_RESPONSE=$(curl -s -H "Authorization: Bearer $API_TOKEN" \
+  "$API_BASE/files?search=report&per_page=10")
+
+# 2. Extract file ID (using jq)
+FILE_ID=$(echo $FILES_RESPONSE | jq -r '.data.files[0].id')
+
+if [ "$FILE_ID" != "null" ] && [ ! -z "$FILE_ID" ]; then
+  echo "Found file ID: $FILE_ID"
+  
+  # 3. Get file details
+  echo "Getting file details..."
+  FILE_DETAILS=$(curl -s -H "Authorization: Bearer $API_TOKEN" \
+    "$API_BASE/files/$FILE_ID")
+  
+  FILE_NAME=$(echo $FILE_DETAILS | jq -r '.data.name')
+  echo "File name: $FILE_NAME"
+  
+  # 4. Get signed URL
+  echo "Getting signed URL..."
+  SIGNED_URL_RESPONSE=$(curl -s -H "Authorization: Bearer $API_TOKEN" \
+    "$API_BASE/files/$FILE_ID/signed-url?expiration=60")
+  
+  SIGNED_URL=$(echo $SIGNED_URL_RESPONSE | jq -r '.url')
+  echo "Signed URL: $SIGNED_URL"
+  
+  # 5. Download file
+  echo "Downloading file..."
+  curl -H "Authorization: Bearer $API_TOKEN" \
+    "$API_BASE/files/$FILE_ID/download" \
+    --output "$FILE_NAME"
+  
+  echo "Download complete!"
+else
+  echo "No files found"
+fi</code></pre>
+        
+        <h3>Python Example</h3>
+        <pre><code>import requests
+import json
+
+# Configuration
+API_BASE = "https://your-domain.com/api"
+API_TOKEN = "your-secure-api-token-here"
+
+headers = {
+    "Authorization": f"Bearer {API_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json"
+}
+
+# Search files
+response = requests.get(
+    f"{API_BASE}/files",
+    headers=headers,
+    params={
+        "search": "report",
+        "per_page": 10
+    }
+)
+
+if response.status_code == 200:
+    data = response.json()
+    files = data.get("data", {}).get("files", [])
+    
+    if files:
+        file_id = files[0]["id"]
+        file_name = files[0]["name"]
+        
+        # Get signed URL
+        signed_url_response = requests.get(
+            f"{API_BASE}/files/{file_id}/signed-url",
+            headers=headers,
+            params={"expiration": 60}
+        )
+        
+        if signed_url_response.status_code == 200:
+            signed_data = signed_url_response.json()
+            print(f"Signed URL: {signed_data['url']}")
+            print(f"Expires at: {signed_data['expires_at']}")</code></pre>
+        
+        <h3>JavaScript/Node.js Example</h3>
+        <pre><code>const axios = require('axios');
+
+// Configuration
+const API_BASE = 'https://your-domain.com/api';
+const API_TOKEN = 'your-secure-api-token-here';
+
+const headers = {
+  'Authorization': `Bearer ${API_TOKEN}`,
+  'Content-Type': 'application/json',
+  'Accept': 'application/json'
+};
+
+// Search files
+async function searchAndDownloadFile() {
+  try {
+    // 1. Search files
+    const searchResponse = await axios.get(`${API_BASE}/files`, {
+      headers,
+      params: {
+        search: 'report',
+        per_page: 10
+      }
+    });
+    
+    const files = searchResponse.data.data.files;
+    if (files.length === 0) {
+      console.log('No files found');
+      return;
+    }
+    
+    const fileId = files[0].id;
+    const fileName = files[0].name;
+    
+    // 2. Get signed URL
+    const signedUrlResponse = await axios.get(
+      `${API_BASE}/files/${fileId}/signed-url`,
+      {
+        headers,
+        params: { expiration: 60 }
+      }
+    );
+    
+    console.log('Signed URL:', signedUrlResponse.data.url);
+    console.log('Expires at:', signedUrlResponse.data.expires_at);
+    
+    // 3. Download file
+    const downloadResponse = await axios.get(
+      `${API_BASE}/files/${fileId}/download`,
+      {
+        headers,
+        responseType: 'stream'
+      }
+    );
+    
+    const fs = require('fs');
+    const writer = fs.createWriteStream(fileName);
+    downloadResponse.data.pipe(writer);
+    
+    console.log(`Downloading ${fileName}...`);
+    
+  } catch (error) {
+    console.error('Error:', error.response?.data || error.message);
+  }
+}
+
+searchAndDownloadFile();</code></pre>
+        
+        <hr>
+        
+        <h2>Security Best Practices</h2>
+        <ol>
+            <li><strong>Keep tokens secure</strong>: Never commit API tokens to version control</li>
+            <li><strong>Use HTTPS</strong>: Always use HTTPS in production</li>
+            <li><strong>Rotate tokens</strong>: Regularly rotate API tokens</li>
+            <li><strong>Validate responses</strong>: Always validate API responses</li>
+            <li><strong>Handle errors</strong>: Implement proper error handling</li>
+            <li><strong>Rate limiting</strong>: Implement client-side rate limiting</li>
+            <li><strong>Logging</strong>: Log API usage for auditing</li>
+        </ol>
+        
+        <hr>
+        
+        <h2>Support</h2>
+        <p>For API support:</p>
+        <ol>
+            <li>Check this documentation</li>
+            <li>Review error messages and status codes</li>
+            <li>Check application logs</li>
+            <li>Verify authentication token is valid</li>
+            <li>Contact support with:
+                <ul>
+                    <li>API endpoint</li>
+                    <li>Request details</li>
+                    <li>Response/error messages</li>
+                    <li>Steps to reproduce</li>
+                </ul>
+            </li>
+        </ol>
+        
+        <hr>
+        
+        <h2>Changelog</h2>
+        
+        <h3>Version 1.0.0</h3>
+        <ul>
+            <li>Initial API release</li>
+            <li>File search and retrieval</li>
+            <li>Employee search</li>
+            <li>Signed URL generation</li>
+            <li>File download</li>
+        </ul>
+        
+    </div>
+</body>
+</html>
+

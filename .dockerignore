@@ -1,0 +1,54 @@
+# Git
+.git
+.gitignore
+.gitattributes
+
+# IDE
+.idea
+.vscode
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Node
+node_modules
+npm-debug.log
+yarn-error.log
+
+# Build artifacts (will be built in container)
+public/build
+public/hot
+public/storage
+
+# Laravel
+storage/*.key
+# Allow .env to be copied into container
+# .env
+.env.*
+!.env.example
+
+# Testing
+.phpunit.result.cache
+coverage
+.phpunit.cache
+
+# Docker
+docker-compose*.yml
+!docker-compose.production.yml
+Dockerfile*
+!docker/Dockerfile.production
+.dockerignore
+
+# Documentation
+README.md
+*.md
+
+# Logs
+*.log
+storage/logs/*.log
+!storage/logs/.gitkeep
+

@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zoho People Connection Guide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        
+        h2 {
+            color: #34495e;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #ecf0f1;
+            font-size: 2em;
+        }
+        
+        h3 {
+            color: #34495e;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        
+        h4 {
+            color: #34495e;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+        
+        p {
+            margin-bottom: 15px;
+        }
+        
+        ul, ol {
+            margin-left: 30px;
+            margin-bottom: 20px;
+        }
+        
+        li {
+            margin-bottom: 8px;
+        }
+        
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            color: #e74c3c;
+        }
+        
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+        
+        pre code {
+            background: transparent;
+            color: inherit;
+            padding: 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        th {
+            background: #3498db;
+            color: white;
+            font-weight: bold;
+        }
+        
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+        
+        a {
+            color: #3498db;
+            text-decoration: none;
+        }
+        
+        a:hover {
+            text-decoration: underline;
+        }
+        
+        hr {
+            border: none;
+            border-top: 2px solid #ecf0f1;
+            margin: 30px 0;
+        }
+        
+        blockquote {
+            border-left: 4px solid #3498db;
+            padding-left: 20px;
+            margin: 20px 0;
+            color: #666;
+            font-style: italic;
+        }
+        
+        .toc {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+        }
+        
+        .toc h2 {
+            margin-top: 0;
+            border-top: none;
+            padding-top: 0;
+        }
+        
+        .toc ul {
+            list-style: none;
+            margin-left: 0;
+        }
+        
+        .toc li {
+            margin-bottom: 5px;
+        }
+        
+        .toc a {
+            color: #2c3e50;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        
+        .alert-info {
+            background: #d1ecf1;
+            border-left: 4px solid #3498db;
+            color: #0c5460;
+        }
+        
+        .alert-warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            color: #856404;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            color: #155724;
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .container {
+                box-shadow: none;
+                padding: 20px;
+            }
+            
+            .toc {
+                page-break-after: always;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            h2 {
+                font-size: 1.5em;
+            }
+            
+            table {
+                font-size: 0.9em;
+            }
+            
+            pre {
+                font-size: 0.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Zoho People Connection Guide</h1>
+        
+        <p>Complete guide for connecting and configuring Zoho People integration with the VDI File Management system.</p>
+        
+        <div class="toc">
+            <h2>📋 Table of Contents</h2>
+            <ul>
+                <li><a href="#overview">Overview</a></li>
+                <li><a href="#prerequisites">Prerequisites</a></li>
+                <li><a href="#step-1">Step 1: Create OAuth2 Application in Zoho</a></li>
+                <li><a href="#step-2">Step 2: Configure Environment Variables</a></li>
+                <li><a href="#step-3">Step 3: Configure OAuth2 Client in Application</a></li>
+                <li><a href="#step-4">Step 4: Connect to Zoho People</a></li>
+                <li><a href="#step-5">Step 5: Verify Connection</a></li>
+                <li><a href="#step-6">Step 6: Employee Field Mapping</a></li>
+                <li><a href="#token-management">Token Management</a></li>
+                <li><a href="#troubleshooting">Troubleshooting</a></li>
+                <li><a href="#api-usage">API Usage Examples</a></li>
+            </ul>
+        </div>
+        
+        <hr>
+        
+        <h2 id="overview">Overview</h2>
+        
+        <p>The VDI File Management system integrates with Zoho People using OAuth2 authentication. This allows the system to:</p>
+        <ul>
+            <li>Sync employee data from Zoho People</li>
+            <li>Sync forms and form data</li>
+            <li>Pull files attached to Zoho People records</li>
+            <li>Map Zoho People fields to file metadata</li>
+        </ul>
+        
+        <p>The integration uses OAuth2 with offline access to maintain persistent connections and automatically refresh access tokens.</p>
+        
+        <hr>
+        
+        <h2 id="prerequisites">Prerequisites</h2>
+        <ol>
+            <li><strong>Zoho People Account</strong> with admin access</li>
+            <li><strong>Zoho Developer Console Access</strong> at <a href="https://api-console.zoho.com/">https://api-console.zoho.com/</a></li>
+            <li><strong>Application URL</strong> configured (local, staging, or production)</li>
+            <li><strong>Admin Access</strong> to the VDI File Management system</li>
+        </ol>
+        
+        <hr>
+        
+        <h2 id="step-1">Step 1: Create OAuth2 Application in Zoho</h2>
+        
+        <h3>1.1 Access Zoho Developer Console</h3>
+        <ol>
+            <li>Go to <a href="https://api-console.zoho.com/">Zoho Developer Console</a></li>
+            <li>Sign in with your Zoho account</li>
+            <li>Click <strong>"Create Client"</strong></li>
+            <li>Select <strong>"Server-based Applications"</strong></li>
+        </ol>
+        
+        <h3>1.2 Configure OAuth2 Client</h3>
+        <p>Fill in the following details:</p>
+        <ul>
+            <li><strong>Client Name</strong>: <code>VDI File Management</code> (or your preferred name)</li>
+            <li><strong>Client Type</strong>: Select <strong>"Server-based Applications"</strong></li>
+            <li><strong>Homepage URL</strong>: Your application URL
+                <ul>
+                    <li>Local: <code>http://localhost:8088</code></li>
+                    <li>Staging: <code>https://staging.your-domain.com</code></li>
+                    <li>Production: <code>https://your-domain.com</code></li>
+                </ul>
+            </li>
+        </ul>
+        
+        <h3>1.3 Configure Redirect URI</h3>
+        <p>Add the OAuth callback URL:</p>
+        <ul>
+            <li><strong>Local</strong>: <code>http://localhost:8088/oauth/callback</code></li>
+            <li><strong>Staging</strong>: <code>https://staging.your-domain.com/oauth/callback</code></li>
+            <li><strong>Production</strong>: <code>https://your-domain.com/oauth/callback</code></li>
+        </ul>
+        
+        <div class="alert alert-warning">
+            <strong>Important</strong>: The redirect URI must match exactly, including:
+            <ul>
+                <li>Protocol (http/https)</li>
+                <li>Domain</li>
+                <li>Port (if applicable)</li>
+                <li>Path (<code>/oauth/callback</code>)</li>
+            </ul>
+        </div>
+
+        <h3>1.4 Save and Get Credentials</h3>
+        <p>After creating the client, you'll receive:</p>
+        <ul>
+            <li><strong>Client ID</strong> (e.g., <code>1000.ABC123XYZ...</code>)</li>
+            <li><strong>Client Secret</strong> (e.g., <code>a1b2c3d4e5f6...</code>)</li>
+        </ul>
+        
+        <div class="alert alert-info">
+            <strong>Save these credentials securely</strong> - you'll need them in the next steps.
+        </div>
+        
+        <h3>1.5 Get Zoho People API URLs</h3>
+        <p>The standard Zoho People API endpoints are:</p>
+        <ul>
+            <li><strong>Authorization URL</strong>: <code>https://accounts.zoho.com/oauth/v2/auth</code></li>
+            <li><strong>Access Token URL</strong>: <code>https://accounts.zoho.com/oauth/v2/token</code></li>
+            <li><strong>Refresh Token URL</strong>: <code>https://accounts.zoho.com/oauth/v2/token</code></li>
+            <li><strong>Revoke Token URL</strong>: <code>https://accounts.zoho.com/oauth/v2/token/revoke</code></li>
+            <li><strong>Base URL</strong>: <code>https://people.zoho.com/people/api</code></li>
+        </ul>
+        
+        <hr>
+        
+        <h2 id="step-2">Step 2: Configure Environment Variables</h2>
+        
+        <h3>2.1 Update .env File</h3>
+        <p>Add the following variables to your <code>.env</code> file:</p>
+        <pre><code># Zoho People Integration
+INIT_ZOHOPEOPLE_CLIENTID="XXXXXXXXX"
+INIT_ZOHOPEOPLE_CLIENTSECRET="XXXXXXXXX"
+INIT_ZOHOPEOPLE_BASEURL="https://people.zoho.com/people/api"
+INIT_ZOHOPEOPLE_AUTH="https://accounts.zoho.com/oauth/v2/auth"
+INIT_ZOHOPEOPLE_ACCESSTOKEN="https://accounts.zoho.com/oauth/v2/token"
+INIT_ZOHOPEOPLE_REFRESHTOKEN="https://accounts.zoho.com/oauth/v2/token"
+INIT_ZOHOPEOPLE_REDIRECTURL="https://www.google.com/"
+INIT_ZOHOPEOPLE_REVOKETOKEN=""
+INIT_ZOHOPEOPLE_SCOPES=ZOHOPEOPLE.employee.ALL,ZOHOPEOPLE.forms.ALL,ZOHOPEOPLE.dashboard.ALL,ZOHOPEOPLE.automation.ALL,ZOHOPEOPLE.timetracker.ALL,ZOHOPEOPLE.attendance.ALL,ZOHOPEOPLE.leave.ALL</code></pre>
+        
+        <h2 id="step-3">Step 3: Configure OAuth2 Client in Application (Optional)</h2>
+        
+        <h3>3.1 Access OAuth2 Management Page</h3>
+        <ol>
+            <li>Log in to the VDI File Management system as an <strong>Admin</strong> or <strong>Super Admin</strong></li>
+            <li>Navigate to <strong>Settings</strong> → <strong>OAuth2 Clients</strong> (or go to <code>/oauth2</code>)</li>
+        </ol>
+        
+        <h3>3.2 Edit Existing OAuth2 Client</h3>
+        <p>Click on the <strong>Zoho People</strong> client and click Three Dots <strong>"..."</strong> and click <strong>"Chỉnh sửa"</strong> and fill in the form:</p>
+        
+        <hr>
+        
+        <h2 id="step-4">Step 4: Connect to Zoho People</h2>
+        
+        <h3>4.1 Initiate OAuth Flow</h3>
+        <ol>
+            <li>On the OAuth2 Clients page, find your <strong>Zoho People</strong> client</li>
+            <li>Click <strong>"Connect"</strong></li>
+            <li>A popup window will open with Zoho's authorization page</li>
+        </ol>
+        
+        <h3>4.2 Authorize Application</h3>
+        <ol>
+            <li><strong>Sign in</strong> to your Zoho account (if not already signed in)</li>
+            <li>Review the permissions requested</li>
+            <li>Click <strong>"Accept"</strong> to grant access</li>
+        </ol>
+        
+        <h3>4.3 Complete Connection</h3>
+        <ol>
+            <li>After authorization, the popup will close automatically</li>
+            <li>The page will refresh and show <strong>"Connected"</strong> status. If the page not refresh, you can refresh the page manually.</li>
+            <li>Access token and refresh token are automatically saved</li>
+        </ol>
+        
+        <hr>
+        
+        <h2 id="step-5">Step 5: Verify Connection</h2>
+        
+        <h3>5.1 Check Connection Status</h3>
+        <ol>
+            <li>Go to <strong>Settings</strong> → <strong>OAuth2 Clients</strong></li>
+            <li>Verify the <strong>Zoho People</strong> client shows:
+                <ul>
+                    <li>Status: <strong>Active</strong> or <strong>Connected</strong></li>
+                    <li>Access Token: Present (masked)</li>
+                    <li>Refresh Token: Present (masked)</li>
+                    <li>Expires At: Future date/time</li>
+                </ul>
+            </li>
+        </ol>
+        
+        <h3>5.2 Test API Connection</h3>
+        <p>You can test the connection by:</p>
+        <ol>
+            <li>Navigate to <strong>Zoho People Mapping</strong> page (<code>/zoho-people-mapping</code>)</li>
+            <li>Click <strong>"Sync Forms"</strong> or <strong>"Sync Fields and Sections"</strong></li>
+            <li>If successful, you should see forms and fields from Zoho People</li>
+        </ol>
+        
+        <h3>5.3 Check Logs</h3>
+        <p>If there are issues, check the application logs:</p>
+        <pre><code># Local
+docker compose -f docker-compose.local.yml exec php tail -f storage/logs/laravel.log
+
+# Production
+docker compose -f docker-compose.production.yml exec php tail -f storage/logs/laravel.log</code></pre>
+        
+        <hr>
+        
+        <h2 id="step-6">Step 6: Employee Field Mapping</h2>
+        
+        <p>After connecting to Zoho People, you need to map Zoho People employee fields to your local database fields. This ensures that employee data is synchronized correctly.</p>
+        
+        <h3>6.1 Access Employee Field Mapping</h3>
+        <ol>
+            <li>Navigate to <strong>Zoho People Mapping</strong> page (<code>/zoho-people-mapping</code>)</li>
+            <li>Click on <strong>"Employee Field Mapping"</strong> tab or button</li>
+        </ol>
+        
+        <h3>6.2 Sync Forms and Fields</h3>
+        <p>Before mapping, you need to sync forms and fields from Zoho People:</p>
+        <ol>
+            <li>Click <strong>"Sync All Forms"</strong> button</li>
+            <li>Wait for the sync to complete (you'll see a notification)</li>
+            <li>Click <strong>"Sync Fields and Sections"</strong> button</li>
+            <li>Forms and their fields will be loaded from Zoho People</li>
+        </ol>
+        
+        <h3>6.3 Map Employee Fields</h3>
+        <p>Map Zoho People fields to your local database fields:</p>
+        
+        <div style="text-align: center; margin: 30px 0;">
+            <img src="./images/employee_fields_mapping.png" alt="Employee Field Mapping Interface" style="max-width: 100%; border: 1px solid #ddd; border-radius: 5px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+            <p style="margin-top: 10px; color: #666; font-size: 0.9em;"><em>Employee Field Mapping Interface</em></p>
+        </div>
+        
+        <ol>
+            <li><strong>Select Form</strong>: Choose the Zoho People form that contains employee data (usually "Employee" or "P_EmployeeInformation")</li>
+            <li><strong>Map Fields</strong>: For each local field, select the corresponding Zoho People field:
+                <ul>
+                    <li><strong>Employee ID</strong> → Map to Zoho's employee ID field (e.g., "EmployeeID", "Emp_ID")</li>
+                    <li><strong>First Name</strong> → Map to "First_Name" or "FirstName"</li>
+                    <li><strong>Last Name</strong> → Map to "Last_Name" or "LastName"</li>
+                    <li><strong>Email</strong> → Map to "Email" or "EmailID"</li>
+                    <li><strong>Other Fields</strong> → Map additional fields as needed</li>
+                </ul>
+            </li>
+            <li><strong>Save Mapping</strong>: Click <strong>"Save Mapping"</strong> or <strong>"Update Mapping"</strong> button</li>
+        </ol>
+        
+        <div class="alert alert-info">
+            <strong>Tip</strong>: Field names in Zoho People may vary depending on your organization's configuration. Check your Zoho People settings to find the exact field names.
+        </div>
+        
+        <h3>6.4 Sync Employees</h3>
+        <p>After mapping fields, sync employee data from Zoho People:</p>
+        <ol>
+            <li>Click <strong>"Sync Employees"</strong> button</li>
+            <li>The system will fetch employee data from Zoho People using your field mappings</li>
+            <li>Wait for the sync to complete (you'll see a progress notification)</li>
+            <li>Check the employee list to verify data was synced correctly</li>
+        </ol>
+        
+        <h3>6.5 Verify Employee Data</h3>
+        <p>To verify employee data was synced correctly:</p>
+        <ol>
+            <li>Go to the <strong>Employees</strong> page or section</li>
+            <li>Check that employee records are present</li>
+            <li>Verify that fields are populated correctly (Name, Email, Employee ID, etc.)</li>
+            <li>If data is missing or incorrect, review your field mappings and sync again</li>
+        </ol>
+        
+        <div class="alert alert-warning">
+            <strong>Important</strong>: 
+            <ul>
+                <li>Employee field mapping must be configured before syncing employees</li>
+                <li>If you change field mappings, you may need to re-sync employees</li>
+                <li>Make sure the Zoho People form you select contains employee data</li>
+            </ul>
+        </div>
+        
+        <hr>
+        
+        <h2 id="token-management">Token Management</h2>
+        
+        <h3>Automatic Token Refresh</h3>
+        <p>The system automatically refreshes access tokens when they expire:</p>
+        <ul>
+            <li>Tokens are refreshed <strong>10 minutes before expiration</strong></li>
+            <li>Refresh happens automatically when making API calls</li>
+            <li>No manual intervention required</li>
+        </ul>
+        
+        <h3>Manual Token Refresh</h3>
+        <p>If needed, you can manually refresh tokens:</p>
+        <ol>
+            <li>Go to <strong>Settings</strong> → <strong>OAuth2 Clients</strong></li>
+            <li>Click <strong>"Refresh Token"</strong> (if available)</li>
+            <li>Or disconnect and reconnect</li>
+        </ol>
+        
+        <h3>Disconnect/Revoke Connection</h3>
+        <p>To disconnect from Zoho People:</p>
+        <ol>
+            <li>Go to <strong>Settings</strong> → <strong>OAuth2 Clients</strong></li>
+            <li>Find your <strong>Zoho People</strong> client</li>
+            <li>Click <strong>"Disconnect"</strong></li>
+            <li>Confirm the action</li>
+        </ol>
+        
+        <p>This will:</p>
+        <ul>
+            <li>Revoke the access token (if revoke URL is configured)</li>
+            <li>Clear tokens from the database</li>
+            <li>Set status to "revoked"</li>
+        </ul>
+        
+        <hr>
+        
+        <h2 id="troubleshooting">Troubleshooting</h2>
+        
+        <h3>Issue: "Invalid redirect URI"</h3>
+        <p><strong>Problem</strong>: Zoho returns "Invalid redirect URI" error.</p>
+        <p><strong>Solution</strong>:</p>
+        <ol>
+            <li>Verify the redirect URI in Zoho Developer Console matches exactly:
+                <ul>
+                    <li>Protocol (http/https)</li>
+                    <li>Domain</li>
+                    <li>Port</li>
+                    <li>Path (<code>/oauth/callback</code>)</li>
+                </ul>
+            </li>
+            <li>Ensure <code>APP_URL</code> in <code>.env</code> matches your application URL</li>
+            <li>Check that the callback URL in the OAuth2 client matches</li>
+        </ol>
+        
+        <h3>Issue: "Invalid client credentials"</h3>
+        <p><strong>Problem</strong>: Authentication fails with "Invalid client credentials".</p>
+        <p><strong>Solution</strong>:</p>
+        <ol>
+            <li>Verify Client ID and Client Secret are correct</li>
+            <li>Check for extra spaces or characters</li>
+            <li>Ensure credentials are copied completely</li>
+            <li>Re-create the OAuth2 client in Zoho if needed</li>
+        </ol>
+        
+        <h3>Issue: "Access token expired"</h3>
+        <p><strong>Problem</strong>: API calls fail with token expiration errors.</p>
+        <p><strong>Solution</strong>:</p>
+        <ol>
+            <li>Check if refresh token is present in the database</li>
+            <li>Verify refresh token URL is correct</li>
+            <li>Disconnect and reconnect to get new tokens</li>
+            <li>Check logs for refresh token errors</li>
+        </ol>
+        
+        <h3>Issue: "Insufficient permissions"</h3>
+        <p><strong>Problem</strong>: API calls return permission errors.</p>
+        <p><strong>Solution</strong>:</p>
+        <ol>
+            <li>Verify scopes are correctly configured in Zoho Developer Console</li>
+            <li>Ensure scopes match what's in the application</li>
+            <li>Re-authorize with correct scopes</li>
+            <li>Check Zoho People account permissions</li>
+        </ol>
+        
+        <h3>Issue: "Connection timeout"</h3>
+        <p><strong>Problem</strong>: Cannot connect to Zoho People API.</p>
+        <p><strong>Solution</strong>:</p>
+        <ol>
+            <li>Check network connectivity</li>
+            <li>Verify Zoho People API is accessible</li>
+            <li>Check firewall rules</li>
+            <li>Verify base URL is correct: <code>https://people.zoho.com/people/api</code></li>
+        </ol>
+        
+        <h3>Issue: "State parameter mismatch"</h3>
+        <p><strong>Problem</strong>: OAuth callback fails with state error.</p>
+        <p><strong>Solution</strong>:</p>
+        <ol>
+            <li>Ensure cookies/sessions are enabled</li>
+            <li>Check that you're using the same browser session</li>
+            <li>Clear browser cache and try again</li>
+            <li>Verify session driver is configured correctly</li>
+        </ol>
+        
+        <h3>Debug Mode</h3>
+        <p>Enable debug logging in <code>.env</code>:</p>
+        <pre><code>APP_DEBUG=true
+LOG_LEVEL=debug</code></pre>
+        
+        <p>Check logs for detailed OAuth flow information:</p>
+        <pre><code># View OAuth-related logs
+docker compose -f docker-compose.local.yml exec php \
+  grep -i "oauth" storage/logs/laravel.log</code></pre>
+        
+        <hr>
+        
+        <h2 id="api-usage">API Usage Examples</h2>
+        
+        <h3>Sync Forms</h3>
+        <pre><code># Via web interface: Go to /zoho-people-mapping and click "Sync All Forms"
+
+# Or via artisan command (if available)
+php artisan zoho:sync-forms</code></pre>
+        
+        <h3>Sync Employees</h3>
+        <pre><code># Via web interface: Go to /zoho-people-mapping and click "Sync Employees"
+
+# Or via artisan command
+php artisan zoho:sync-employees</code></pre>
+        
+        <h3>Sync Files</h3>
+        <pre><code># Via web interface: Go to /zoho-people-mapping and click "Pull Files"</code></pre>
+        
+        <hr>
+        
+        <h2 id="resources">Additional Resources</h2>
+        <ul>
+            <li><a href="https://www.zoho.com/people/api/">Zoho People API Documentation</a></li>
+            <li><a href="https://www.zoho.com/accounts/protocol/oauth2.html">Zoho OAuth2 Documentation</a></li>
+            <li><a href="https://api-console.zoho.com/">Zoho Developer Console</a></li>
+        </ul>
+        
+        <hr>
+    </div>
+</body>
+</html>
+

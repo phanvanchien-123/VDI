@@ -1,0 +1,74 @@
+# Reverb Dockerfile - Lightweight image for Laravel Reverb WebSocket server
+# Multi-stage build to share PHP base and composer dependencies with main app
+
+FROM php:8.3-cli AS php-base
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    git \
+    curl \
+    libpng-dev \
+    libonig-dev \
+    libxml2-dev \
+    libpq-dev \
+    zip \
+    unzip \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# Install PHP extensions (minimal set for Reverb)
+RUN docker-php-ext-install pdo pdo_pgsql pgsql mbstring pcntl opcache
+
+# Install Redis extension (for scaling)
+RUN pecl install redis && docker-php-ext-enable redis
+
+# Install Composer
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+# ========================================
+# Builder stage - Install dependencies
+# ========================================
+FROM php-base AS builder
+
+WORKDIR /var/www/html
+
+# Copy composer files
+COPY composer.json composer.lock ./
+COPY app/ZohoPeople ./app/ZohoPeople
+
+# Install PHP dependencies (no dev dependencies for production)
+RUN composer install --no-dev --optimize-autoloader --no-scripts --no-interaction
+
+# ========================================
+# Final Reverb image
+# ========================================
+FROM php-base AS production
+
+WORKDIR /var/www/html
+
+# Copy entire project (needed for Laravel to work)
+COPY --chown=www-data:www-data . .
+
+# Copy vendor from builder
+COPY --from=builder --chown=www-data:www-data /var/www/html/vendor ./vendor
+
+# Generate optimized autoload files
+RUN composer dump-autoload --optimize
+
+# Create required directories with proper permissions
+RUN mkdir -p storage/framework/{cache,sessions,views} \
+    && mkdir -p storage/logs \
+    && mkdir -p bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache \
+    && chmod -R 775 storage bootstrap/cache
+
+# Copy Reverb entrypoint script
+COPY docker/scripts/reverb-entrypoint.sh /usr/local/bin/reverb-entrypoint.sh
+RUN chmod +x /usr/local/bin/reverb-entrypoint.sh
+
+EXPOSE 8080
+
+USER www-data
+
+ENTRYPOINT ["/usr/local/bin/reverb-entrypoint.sh"]
+CMD ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
+
