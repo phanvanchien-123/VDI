@@ -34,6 +34,13 @@ import MoreActionsMenu from './more-actions-menu';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { toast } from 'sonner';
 import { api } from '@/libs/api';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 interface Field {
   id: string;
@@ -63,6 +70,13 @@ interface FormCardProps {
     iscustom: boolean;
     isVisible: boolean;
     is_sync_enabled: boolean;
+    folder_group_mode: 'default' | 'field';
+    folder_group_field_id: string | null;
+    folder_group_fields: {
+      id: string;
+      field_name: string;
+      field_label: string;
+    }[];
     tabular_sections: TabularSection[];
     fields: Field[];
     // Sync status fields
@@ -194,6 +208,7 @@ export default function FormCard({ form, isSyncing, isSyncingFiles, onSync, onSy
   const [fieldsExpanded, setFieldsExpanded] = useState(true);
   const [employeeMappingExpanded, setEmployeeMappingExpanded] = useState(true);
   const [isTogglingSync, setIsTogglingSync] = useState(false);
+  const [isSavingFolderConfig, setIsSavingFolderConfig] = useState(false);
 
   const handleToggleSync = async () => {
     setIsTogglingSync(true);
@@ -215,6 +230,30 @@ export default function FormCard({ form, isSyncing, isSyncingFiles, onSync, onSy
       toast.error('Không thể cập nhật trạng thái');
     } finally {
       setIsTogglingSync(false);
+    }
+  };
+
+  const handleFolderConfigChange = async (value: string) => {
+    setIsSavingFolderConfig(true);
+    try {
+      const mode = value === 'default' ? 'default' : 'field';
+      const payload: Record<string, any> = { mode };
+      if (mode === 'field') {
+        payload.field_id = value;
+      }
+
+      const response = await api.post(`/zoho-people-mapping/forms/${form.id}/folder-config`, payload);
+      if (response.ok) {
+        toast.success('Đã lưu cấu hình folder', { description: form.form_name });
+        // Reload to reflect latest config
+        router.reload({ preserveScroll: true });
+      } else {
+        toast.error('Không thể lưu cấu hình folder');
+      }
+    } catch (error) {
+      toast.error('Không thể lưu cấu hình folder');
+    } finally {
+      setIsSavingFolderConfig(false);
     }
   };
 
@@ -252,6 +291,45 @@ export default function FormCard({ form, isSyncing, isSyncingFiles, onSync, onSy
 
           {/* Desktop Actions */}
           <div className="hidden sm:flex items-center gap-2 flex-shrink-0">
+            {/* Folder grouping select */}
+            {form.folder_group_fields && form.folder_group_fields.length > 0 && (
+              <div className="flex items-center gap-2 mr-2">
+                <span className="text-[11px] font-medium text-muted-foreground">
+                  Folder lưu files:
+                </span>
+                <Select
+                  defaultValue={form.folder_group_field_id ?? 'default'}
+                  onValueChange={handleFolderConfigChange}
+                  disabled={isSavingFolderConfig}
+                >
+                  <SelectTrigger className="h-8 text-xs min-w-[230px] justify-between">
+                    <SelectValue placeholder="Chọn field để nhóm folder" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="default">
+                      <div className="flex flex-col">
+                        <span className="text-xs font-medium">
+                          Mặc định: Form / Year / Nhân viên
+                        </span>
+                      </div>
+                    </SelectItem>
+                    {form.folder_group_fields.map((field) => (
+                      <SelectItem key={field.id} value={field.id}>
+                        <div className="flex flex-col">
+                          <span className="text-xs font-medium">
+                            Theo field: {field.field_name}
+                          </span>
+                          <span className="text-[11px] text-muted-foreground">
+                            Form / Year / {field.field_name}
+                          </span>
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+
             {/* Sync Enabled Toggle */}
             <TooltipProvider>
               <Tooltip>

@@ -76,7 +76,8 @@ Route::middleware(['auth', 'verified', 'admin'])->group(function () {
     Route::post('zoho-people-mapping/sync-employees', [ZohoPeopleMappingController::class, 'syncEmployees'])->name('zoho-people-mapping.sync-employees');
     Route::post('zoho-people-mapping/pull-files', [ZohoPeopleMappingController::class, 'pullFiles'])->name('zoho-people-mapping.pull-files');
     Route::put('zoho-people-mapping/sections/{id}', [ZohoPeopleMappingController::class, 'updateSection'])->name('zoho-people-mapping.update-section');
-    Route::post('zoho-people-mapping/forms/{formId}/toggle-sync', [ZohoPeopleMappingController::class, 'toggleSyncEnabled'])->name('zoho-people-mapping.toggle-sync');
+        Route::post('zoho-people-mapping/forms/{formId}/toggle-sync', [ZohoPeopleMappingController::class, 'toggleSyncEnabled'])->name('zoho-people-mapping.toggle-sync');
+        Route::post('zoho-people-mapping/forms/{formId}/folder-config', [ZohoPeopleMappingController::class, 'updateFolderConfig'])->name('zoho-people-mapping.update-folder-config');
     Route::post('zoho-people-mapping/notifications/{notificationId}/read', [ZohoPeopleMappingController::class, 'markNotificationAsRead'])->name('zoho-people-mapping.mark-notification-read');
 
     // Manage employee field mappings

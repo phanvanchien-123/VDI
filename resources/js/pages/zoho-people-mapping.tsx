@@ -37,6 +37,13 @@ type Form = {
   iscustom: boolean;
   isVisible: boolean;
   is_sync_enabled: boolean;
+  folder_group_mode: 'default' | 'field';
+  folder_group_field_id: string | null;
+  folder_group_fields: {
+    id: string;
+    field_name: string;
+    field_label: string;
+  }[];
   tabular_sections: TabularSection[];
   fields: Field[];
   // Sync status fields

@@ -32,6 +32,18 @@ class ZohoPeopleMappingController extends Controller
         $forms = ZohoPeopleForm::with(['tabularSections', 'fields'])->orderBy('id', 'asc')->get();
 
         $data = $forms->map(function ($form) {
+            $groupableFields = ZohoPeopleField::where('form_id', $form->id)
+                ->whereNull('tabular_section_id')
+                ->orderBy('field_name')
+                ->get(['id', 'field_name', 'field_label'])
+                ->map(function ($field) {
+                    return [
+                        'id' => (string) $field->id,
+                        'field_name' => $field->field_name,
+                        'field_label' => $field->field_label,
+                    ];
+                });
+
             return [
                 'id' => (string) $form->id,
                 'form_link_name' => $form->form_link_name,
@@ -40,6 +52,9 @@ class ZohoPeopleMappingController extends Controller
                 'iscustom' => $form->iscustom,
                 'isVisible' => $form->isVisible,
                 'is_sync_enabled' => $form->is_sync_enabled,
+                'folder_group_mode' => $form->folder_group_mode ?? 'default',
+                'folder_group_field_id' => $form->folder_group_field_id ? (string) $form->folder_group_field_id : null,
+                'folder_group_fields' => $groupableFields,
                 // Sync status fields
                 'last_sync_at' => $form->last_sync_at?->toISOString(),
                 'last_sync_records_count' => $form->last_sync_records_count,
@@ -241,6 +256,45 @@ class ZohoPeopleMappingController extends Controller
         ]);
 
         return back()->with('success', 'Cập nhật section thành công!');
+    }
+
+    /**
+     * Update folder grouping configuration for a form.
+     *
+     * Allows admin to choose how synced files are grouped:
+     * - default: Form / Year / Employee (current behaviour)
+     * - field:   Form / Year / <value of selected field>
+     */
+    public function updateFolderConfig(Request $request, string $formId)
+    {
+        $validated = $request->validate([
+            'mode' => 'required|string|in:default,field',
+            'field_id' => 'nullable|string|exists:zoho_people_fields,id|required_if:mode,field',
+        ]);
+
+        $form = ZohoPeopleForm::findOrFail($formId);
+
+        if ($validated['mode'] === 'default') {
+            $form->update([
+                'folder_group_mode' => null,
+                'folder_group_field_id' => null,
+            ]);
+        } else {
+            $field = ZohoPeopleField::where('form_id', $form->id)
+                ->where('id', $validated['field_id'])
+                ->firstOrFail();
+
+            $form->update([
+                'folder_group_mode' => 'field',
+                'folder_group_field_id' => (string) $field->id,
+            ]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'folder_group_mode' => $form->folder_group_mode ?? 'default',
+            'folder_group_field_id' => $form->folder_group_field_id,
+        ]);
     }
 
     /**

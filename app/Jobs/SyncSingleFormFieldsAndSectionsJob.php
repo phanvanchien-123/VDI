@@ -159,7 +159,7 @@ class SyncSingleFormFieldsAndSectionsJob implements ShouldQueue
         // Add Lookup ID field
         if ($component['comptype'] === 'Lookup') {
             $fields[] = [
-                'id' => $component['formcomponentid'] * 10 + 1,
+                'id' => $component['formcomponentid'] * 5 + 1,
                 'form_id' => $formId,
                 'tabular_section_id' => null,
                 'field_name' => $component['displayname'] . '_ID',

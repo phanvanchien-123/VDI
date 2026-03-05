@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Models\Employee;
+use App\Models\FileDownloadRun;
 use App\Models\Folder;
 use App\Models\ZohoPeopleForm;
 use App\Services\FileStorage\FileRecordService;
@@ -90,7 +91,7 @@ class SyncFormJob implements ShouldQueue
             $totalDispatched = 0;
             $failedBatches = 0;
             $recordsSkippedDueToError = 0;
-
+            $itemsToDispatch = [];
             $this->logInfo("Processing form with date filter", [
                 'form_link_name' => $this->formLinkName,
                 'search_criteria' => $searchCriteria,
@@ -142,18 +143,15 @@ class SyncFormJob implements ShouldQueue
                             if ($fileRecordService->findExistingFile($targetFolder->id, $item['metadata'])) {
                                 continue;
                             }
-                            DownloadFileJob::dispatch(
-                                $targetFolder->id,
-                                $item['download_link'],
-                                $item['metadata'],
-                                $item['record_details'],
-                                null,
-                                $this->userId
-                            );
+                            $itemsToDispatch[] = [
+                                'folder_id' => $targetFolder->id,
+                                'download_link' => $item['download_link'],
+                                'metadata' => $item['metadata'],
+                                'record_details' => $item['record_details'],
+                            ];
                             $totalDispatched++;
+                            $batchDispatched++;
                         }
-
-                        $batchDispatched += count($fileItems);
                         $totalRecords++;
                     }
 
@@ -189,25 +187,73 @@ class SyncFormJob implements ShouldQueue
                 }
             }
 
-            // Only mark success when no batches failed and no records skipped due to folder errors
+            // Nếu có lỗi API hoặc lỗi tạo folder, không tạo batch DownloadFileJob
             if ($failedBatches > 0 || $recordsSkippedDueToError > 0) {
                 $form->markSyncFailed();
-                $this->logError("Form sync failed", [
+                $errorContext = [
                     'form_link_name' => $this->formLinkName,
                     'total_records' => $totalRecords,
                     'total_dispatched' => $totalDispatched,
                     'failed_batches' => $failedBatches,
                     'records_skipped_due_to_error' => $recordsSkippedDueToError,
-                ]);
-            } else {
+                ];
+                $this->logError("Form sync failed", $errorContext);
+
+                // Thông báo lỗi nếu job này được gọi với shouldNotify = true
+                $this->notifyUser(
+                    $this->userId,
+                    'Đồng bộ file thất bại',
+                    "Đồng bộ file cho form {$form->form_name} gặp lỗi. Vui lòng kiểm tra log chi tiết.",
+                    'error'
+                );
+
+                return;
+            }
+
+            // Không có file mới để tải
+            if (empty($itemsToDispatch)) {
                 $form->markSyncCompleted($totalRecords);
-                $this->logInfo("Form sync completed", [
+                $context = [
                     'form_link_name' => $this->formLinkName,
                     'is_first_sync' => $isFirstSync,
                     'total_records' => $totalRecords,
-                    'total_dispatched' => $totalDispatched,
+                    'total_dispatched' => 0,
                     'duration_seconds' => now()->diffInSeconds($this->syncStartTime),
-                ]);
+                ];
+                $this->logInfo("Form sync completed (no files to download)", $context);
+
+                $this->handleJobSuccess(
+                    $this->userId,
+                    'Đồng bộ file',
+                    "Form {$form->form_name} không có file mới để tải.",
+                    $context
+                );
+
+                return;
+            }
+
+            // Tạo run: khi tất cả DownloadFileJob xong, job cuối sẽ gửi 1 notification
+            $run = FileDownloadRun::create([
+                'type' => 'sync_form',
+                'form_link_name' => $this->formLinkName,
+                'form_name' => $form->form_name,
+                'form_id' => $form->id,
+                'total_records' => $totalRecords,
+                'expected_count' => count($itemsToDispatch),
+                'processed_count' => 0,
+                'user_id' => $this->userId,
+            ]);
+
+            foreach ($itemsToDispatch as $item) {
+                DownloadFileJob::dispatch(
+                    $item['folder_id'],
+                    $item['download_link'],
+                    $item['metadata'],
+                    $item['record_details'],
+                    null,
+                    $this->userId,
+                    $run->id
+                );
             }
             
         } catch (\Throwable $e) {
@@ -290,7 +336,14 @@ class SyncFormJob implements ShouldQueue
                 return null;
             }
 
-            $recordMetadata = $this->extractRecordMetadataForFolder($record);
+            $recordMetadata = $this->extractRecordMetadataForFolder($form, $record);
+            $this->logInfo('Folder grouping resolved', [
+                'form_link_name' => $this->formLinkName,
+                'mode' => $recordMetadata['folder_group_mode'] ?? 'default',
+                'group_name' => $recordMetadata['folder_group_name'] ?? null,
+                'group_key' => $recordMetadata['folder_group_key'] ?? null,
+                'added_by_id' => $recordMetadata['added_by_id'] ?? null,
+            ]);
             $this->ensureFolderStructure($form, $recordMetadata);
 
             return $this->getTargetFolder($form, $recordMetadata);
@@ -311,9 +364,8 @@ class SyncFormJob implements ShouldQueue
         $formLinkName = $form->form_link_name;
         $year = $recordMetadata['year'];
         $addedById = $recordMetadata['added_by_id'] ?? null;
-        $addedByKey = $addedById ?? 'noid_';
-
-        $identifyId = Folder::buildZohoIdentifyId($formLinkName, $year, $addedByKey);
+        $groupKey = $recordMetadata['folder_group_key'] ?? ($addedById ?? 'noid_');
+        $identifyId = Folder::buildZohoIdentifyId($formLinkName, $year, $groupKey);
         $folder = Folder::findByIdentifyId($identifyId);
 
         if (!$folder) {
@@ -427,10 +479,11 @@ class SyncFormJob implements ShouldQueue
     /**
      * Extract metadata needed for folder structure from record.
      *
+     * @param \App\Models\ZohoPeopleForm $form
      * @param array $record
      * @return array
      */
-    protected function extractRecordMetadataForFolder(array $record): array
+    protected function extractRecordMetadataForFolder(ZohoPeopleForm $form, array $record): array
     {
         $year = null;
         $addedById = $record['AddedBy.ID'] ?? null;
@@ -469,11 +522,37 @@ class SyncFormJob implements ShouldQueue
         if ($year === null) {
             $year = \Carbon\Carbon::now()->year;
         }
-
+        $groupName = $addedBy;
+        $groupKey = $addedById ? (string) $addedById : 'noid_';
+        // Custom grouping by form field (Form / Year / field value)
+        if ($form->folder_group_mode === 'field' && $form->folder_group_field_id) {
+            $field = $form->fields()->where('id', $form->folder_group_field_id)->first();
+            if ($field) {
+                $rawValue = $record[$field->field_label] ?? $record[$field->field_name] ?? null;
+                if (is_array($rawValue)) {
+                    // Prefer common scalar keys; otherwise flatten safely.
+                    $rawValue = $rawValue['displayValue'] ?? $rawValue['name'] ?? $rawValue['value'] ?? json_encode($rawValue);
+                }
+                $resolvedName = trim((string) ($rawValue ?? ''));
+                if ($resolvedName === '') {
+                    $resolvedName = 'Unknown';
+                }
+                $groupName = $resolvedName;
+                // Use a normalized ASCII key for identify_id to avoid unicode issues
+                $normalized = \Illuminate\Support\Str::ascii($resolvedName);
+                $slug = strtolower(preg_replace('/[^A-Za-z0-9]+/', '_', $normalized));
+                $groupKey = $slug !== '' ? $slug : 'unknown';
+            }
+        }
         return [
             'year' => (string) $year,
+            // Keep old metadata keys for backward compatibility
             'added_by' => $addedBy,
             'added_by_id' => $addedById ? (string) $addedById : null,
+            // New generic grouping metadata
+            'folder_group_name' => $groupName,
+            'folder_group_key' => $groupKey,
+            'folder_group_mode' => $form->folder_group_mode ?? 'default',
         ];
     }
 
@@ -520,20 +599,21 @@ class SyncFormJob implements ShouldQueue
             ]
         );
 
-        // Create added_by folder (identify_id: zoho_form_{formLinkName}_{year}_{employeeId})
-        $addedByKey = $addedById ?? 'noid_';
-        $addedByIdentifyId = \App\Models\Folder::buildZohoIdentifyId($formLinkName, $year, $addedByKey);
+        // Create final level folder (identify_id: zoho_form_{formLinkName}_{year}_{groupKey})
+        $groupName = $recordMetadata['folder_group_name'] ?? $recordMetadata['added_by'];
+        $groupKey = $recordMetadata['folder_group_key'] ?? ($addedById ?? 'noid_');
+        $addedByIdentifyId = \App\Models\Folder::buildZohoIdentifyId($formLinkName, $year, $groupKey);
         $yearFolder = \App\Models\Folder::findByIdentifyId($yearIdentifyId);
         if (!$yearFolder) {
             throw new \Exception("Failed to create or find year folder: {$year}");
         }
 
         \App\Models\Folder::findOrCreateFolder(
-            $recordMetadata['added_by'],
+            $groupName,
             $yearFolder->id,
             [
                 'identify_id' => $addedByIdentifyId,
-                'name_normalized' => \Illuminate\Support\Str::ascii($recordMetadata['added_by']),
+                'name_normalized' => \Illuminate\Support\Str::ascii($groupName),
                 'metadata' => ['source' => 'zoho-people'],
             ]
         );

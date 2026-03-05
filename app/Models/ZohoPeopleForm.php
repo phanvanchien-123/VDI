@@ -25,6 +25,8 @@ class ZohoPeopleForm extends Model
         'last_sync_at',
         'last_sync_records_count',
         'last_sync_status',
+        'folder_group_mode',
+        'folder_group_field_id',
     ];
 
     protected $casts = [
@@ -34,6 +36,7 @@ class ZohoPeopleForm extends Model
         'is_sync_enabled' => 'boolean',
         'last_sync_at' => 'datetime',
         'last_sync_records_count' => 'integer',
+        'folder_group_field_id' => 'string',
     ];
 
     /**

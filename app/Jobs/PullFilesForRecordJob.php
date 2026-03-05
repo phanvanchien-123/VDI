@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Models\Employee;
+use App\Models\FileDownloadRun;
 use App\Models\Folder;
 use App\Models\ZohoPeopleForm;
 use App\Services\FileStorage\FileRecordService;
@@ -64,11 +65,20 @@ class PullFilesForRecordJob implements ShouldQueue
             throw new \Exception("Record not found: {$this->recordId}");
         }
 
-        $recordMetadata = $this->extractRecordMetadata($record);
+        $recordMetadata = $this->extractRecordMetadata($form, $record);
+        $this->logInfo('Folder grouping resolved', [
+            'form_link_name' => $this->formLinkName,
+            'record_id' => $this->recordId,
+            'mode' => $recordMetadata['folder_group_mode'] ?? 'default',
+            'group_name' => $recordMetadata['folder_group_name'] ?? null,
+            'group_key' => $recordMetadata['folder_group_key'] ?? null,
+            'added_by_id' => $recordMetadata['added_by_id'] ?? null,
+        ]);
         $targetFolder = $this->ensureFolderStructureAndGetTarget($form, $recordMetadata);
 
         $fileItems = $this->extractFileItemsFromRecord($form, $record, $this->recordId);
 
+        // Không có file nào trong record
         if (empty($fileItems)) {
             $this->handleJobSuccess($this->userId, 'Pull Files', 'Không có file nào để tải.', [
                 'form_link_name' => $this->formLinkName,
@@ -77,31 +87,53 @@ class PullFilesForRecordJob implements ShouldQueue
             return;
         }
 
-        $dispatched = 0;
+        $itemsToDispatch = [];
         foreach ($fileItems as $item) {
             if ($fileRecordService->findExistingFile($targetFolder->id, $item['metadata'])) {
                 continue;
             }
+            $itemsToDispatch[] = [
+                'folder_id' => $targetFolder->id,
+                'download_link' => $item['download_link'],
+                'metadata' => $item['metadata'],
+                'record_details' => $item['record_details'],
+            ];
+        }
+
+        // Nếu tất cả file đã tồn tại
+        if (empty($itemsToDispatch)) {
+            $this->handleJobSuccess($this->userId, 'Pull Files', 'Tất cả file đã tồn tại.', [
+                'form_link_name' => $this->formLinkName,
+                'record_id' => $this->recordId,
+                'file_count' => 0,
+            ]);
+            return;
+        }
+
+        // Tạo run: khi tất cả DownloadFileJob xong, job cuối sẽ gửi 1 notification
+        $run = FileDownloadRun::create([
+            'type' => 'pull_record',
+            'form_link_name' => $this->formLinkName,
+            'record_id' => $this->recordId,
+            'expected_count' => count($itemsToDispatch),
+            'processed_count' => 0,
+            'user_id' => $this->userId,
+        ]);
+
+        foreach ($itemsToDispatch as $item) {
             DownloadFileJob::dispatch(
-                $targetFolder->id,
+                $item['folder_id'],
                 $item['download_link'],
                 $item['metadata'],
                 $item['record_details'],
                 null,
-                $this->userId
+                $this->userId,
+                $run->id
             );
-            $dispatched++;
         }
-
-        $message = $dispatched > 0 ? 'Đã bắt đầu tải file.' : 'Tất cả file đã tồn tại.';
-        $this->handleJobSuccess($this->userId, 'Pull Files', $message, [
-            'form_link_name' => $this->formLinkName,
-            'record_id' => $this->recordId,
-            'file_count' => $dispatched,
-        ]);
     }
 
-    protected function extractRecordMetadata(array $record): array
+    protected function extractRecordMetadata(ZohoPeopleForm $form, array $record): array
     {
         $year = null;
         $addedById = $record['AddedBy.ID'] ?? null;
@@ -144,6 +176,38 @@ class PullFilesForRecordJob implements ShouldQueue
         }
 
         $result['year'] = (string) $year;
+
+        // Default grouping: by employee (current behaviour)
+        $groupName = $addedBy;
+        $groupKey = $result['added_by_id'] ?? 'noid_';
+
+        // Custom grouping by form field (Form / Year / field value)
+        if ($form->folder_group_mode === 'field' && $form->folder_group_field_id) {
+            $field = $form->fields()->where('id', $form->folder_group_field_id)->first();
+            if ($field) {
+                $rawValue = $record[$field->field_label] ?? $record[$field->field_name] ?? null;
+
+                if (is_array($rawValue)) {
+                    $rawValue = $rawValue['displayValue'] ?? $rawValue['name'] ?? $rawValue['value'] ?? json_encode($rawValue);
+                }
+
+                $resolvedName = trim((string) ($rawValue ?? ''));
+                if ($resolvedName === '') {
+                    $resolvedName = 'Unknown';
+                }
+
+                $groupName = $resolvedName;
+
+                $normalized = Str::ascii($resolvedName);
+                $slug = strtolower(preg_replace('/[^A-Za-z0-9]+/', '_', $normalized));
+                $groupKey = $slug !== '' ? $slug : 'unknown';
+            }
+        }
+
+        $result['folder_group_name'] = $groupName;
+        $result['folder_group_key'] = $groupKey;
+        $result['folder_group_mode'] = $form->folder_group_mode ?? 'default';
+
         return $result;
     }
 
@@ -152,12 +216,12 @@ class PullFilesForRecordJob implements ShouldQueue
         $formLinkName = $form->form_link_name;
         $year = $recordMetadata['year'];
         $addedById = $recordMetadata['added_by_id'] ?? null;
-        $addedByKey = $addedById ?? 'noid_';
+        $groupKey = $recordMetadata['folder_group_key'] ?? ($addedById ?? 'noid_');
 
         $rootFolderId = Folder::getRootFolderId();
         $formIdentifyId = Folder::buildZohoIdentifyId($formLinkName);
         $yearIdentifyId = Folder::buildZohoIdentifyId($formLinkName, $year);
-        $addedByIdentifyId = Folder::buildZohoIdentifyId($formLinkName, $year, $addedByKey);
+        $addedByIdentifyId = Folder::buildZohoIdentifyId($formLinkName, $year, $groupKey);
 
         Folder::findOrCreateFolder(
             $form->form_name,
@@ -185,11 +249,11 @@ class PullFilesForRecordJob implements ShouldQueue
         );
 
         Folder::findOrCreateFolder(
-            $recordMetadata['added_by'],
+            $recordMetadata['folder_group_name'] ?? $recordMetadata['added_by'],
             Folder::findByIdentifyId($yearIdentifyId)->id,
             [
                 'identify_id' => $addedByIdentifyId,
-                'name_normalized' => Str::ascii($recordMetadata['added_by']),
+                'name_normalized' => Str::ascii($recordMetadata['folder_group_name'] ?? $recordMetadata['added_by']),
                 'metadata' => ['source' => 'zoho-people'],
             ]
         );
